@@ -16,6 +16,13 @@ final arrangementListProvider = FutureProvider<List<Arrangement>>((ref) async {
   return service.getAllArrangements();
 });
 
+/// Daftar seluruh rangkaian (aktif & arsip) beserta komposisinya (`AsyncValue<List<ArrangementDetail>>`).
+final arrangementCatalogDetailsProvider =
+    FutureProvider<List<ArrangementDetail>>((ref) async {
+      final service = await ref.watch(catalogServiceProvider.future);
+      return service.getAllArrangementsWithComposition(includeArchived: true);
+    });
+
 /// Detail rangkaian beserta komposisi bunganya (`AsyncValue<ArrangementDetail?>`).
 final arrangementDetailProvider =
     FutureProvider.family<ArrangementDetail?, int>((ref, arrangementId) async {
