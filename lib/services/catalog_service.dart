@@ -91,6 +91,25 @@ class CatalogService {
     return rows.map(Arrangement.fromMap).toList(growable: false);
   }
 
+  /// Mengambil seluruh rangkaian beserta komposisi bunganya.
+  Future<List<ArrangementDetail>> getAllArrangementsWithComposition({
+    bool includeArchived = false,
+  }) async {
+    final arrangements = await getAllArrangements(
+      includeArchived: includeArchived,
+    );
+    final details = <ArrangementDetail>[];
+    for (final arrangement in arrangements) {
+      final id = arrangement.id;
+      if (id == null) continue;
+      final detail = await getArrangementById(id);
+      if (detail != null) {
+        details.add(detail);
+      }
+    }
+    return details;
+  }
+
   /// Mengambil detail rangkaian beserta komposisi bunganya, atau null jika tidak ada.
   Future<ArrangementDetail?> getArrangementById(int id) async {
     final rows = await _database.query(
