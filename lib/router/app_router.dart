@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../ui/screens/catalog_screen.dart';
+import '../ui/screens/create_order_screen.dart';
 import '../ui/screens/dashboard_screen.dart';
 import '../ui/screens/inventory_screen.dart';
+import '../ui/screens/order_detail_screen.dart';
+import '../ui/screens/orders_screen.dart';
 
 GoRouter createBloomifyRouter({String initialLocation = '/'}) {
   return GoRouter(
@@ -26,7 +29,22 @@ GoRouter createBloomifyRouter({String initialLocation = '/'}) {
             path: '/catalog',
             builder: (context, state) => const CatalogScreen(),
           ),
+          GoRoute(
+            path: '/orders',
+            builder: (context, state) => const OrdersScreen(),
+          ),
         ],
+      ),
+      GoRoute(
+        path: '/orders/new',
+        builder: (context, state) => const CreateOrderScreen(),
+      ),
+      GoRoute(
+        path: '/orders/:id',
+        builder: (context, state) {
+          final orderId = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+          return OrderDetailScreen(orderId: orderId);
+        },
       ),
     ],
   );
@@ -41,6 +59,7 @@ class _BloomifyShell extends StatelessWidget {
   int get _selectedIndex => switch (location) {
     '/inventory' => 1,
     '/catalog' => 2,
+    '/orders' => 3,
     _ => 0,
   };
 
@@ -58,6 +77,8 @@ class _BloomifyShell extends StatelessWidget {
               context.go('/inventory');
             case 2:
               context.go('/catalog');
+            case 3:
+              context.go('/orders');
           }
         },
         destinations: const [
@@ -75,6 +96,11 @@ class _BloomifyShell extends StatelessWidget {
             icon: Icon(Icons.storefront_outlined),
             selectedIcon: Icon(Icons.storefront),
             label: 'Katalog',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long),
+            label: 'Pesanan',
           ),
         ],
       ),
