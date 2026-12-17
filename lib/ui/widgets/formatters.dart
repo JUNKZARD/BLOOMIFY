@@ -13,3 +13,23 @@ String formatRupiah(int amount) {
 
   return '${isNegative ? '-' : ''}Rp$buffer';
 }
+
+String formatDateTime(DateTime dateTime) {
+  String twoDigits(int n) => n.toString().padLeft(2, '0');
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
+  final monthName = months[dateTime.month - 1];
+  return '${twoDigits(dateTime.day)} $monthName ${dateTime.year}, ${twoDigits(dateTime.hour)}:${twoDigits(dateTime.minute)}';
+}

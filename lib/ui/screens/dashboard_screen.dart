@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../models/order_status.dart';
 import '../../providers/catalog_providers.dart';
 import '../../providers/flower_providers.dart';
+import '../../providers/order_providers.dart';
 import '../theme/bloomify_theme.dart';
 import '../widgets/summary_stat_card.dart';
 
@@ -14,6 +16,7 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final flowersAsync = ref.watch(flowerListProvider);
     final arrangementsAsync = ref.watch(arrangementListProvider);
+    final ordersAsync = ref.watch(orderListProvider);
 
     final flowerCount = flowersAsync.maybeWhen(
       data: (items) => items.length.toString(),
@@ -28,6 +31,18 @@ class DashboardScreen extends ConsumerWidget {
     );
     final catalogCount = arrangementsAsync.maybeWhen(
       data: (items) => items.length.toString(),
+      orElse: () => '-',
+    );
+    final activeOrderCount = ordersAsync.maybeWhen(
+      data: (items) => items
+          .where(
+            (o) =>
+                o.status == OrderStatus.pending ||
+                o.status == OrderStatus.processing ||
+                o.status == OrderStatus.ready,
+          )
+          .length
+          .toString(),
       orElse: () => '-',
     );
 
@@ -65,6 +80,13 @@ class DashboardScreen extends ConsumerWidget {
             icon: Icons.spa_outlined,
             accentColor: BloomifyTheme.sageGreen,
           ),
+          const SizedBox(height: 10),
+          SummaryStatCard(
+            label: 'Pesanan Aktif',
+            value: activeOrderCount,
+            icon: Icons.receipt_long_outlined,
+            accentColor: BloomifyTheme.dustyRose,
+          ),
           const SizedBox(height: 24),
           const Text(
             'Menu Pengelolaan',
@@ -88,6 +110,13 @@ class DashboardScreen extends ConsumerWidget {
             subtitle: 'Kelola buket, bunga meja, papan ucapan, dan komposisi',
             icon: Icons.storefront_outlined,
             onTap: () => context.go('/catalog'),
+          ),
+          const SizedBox(height: 10),
+          _NavTile(
+            title: 'Pesanan',
+            subtitle: 'Kelola pesanan masuk, pemrosesan stok, dan pengiriman',
+            icon: Icons.receipt_long_outlined,
+            onTap: () => context.go('/orders'),
           ),
         ],
       ),

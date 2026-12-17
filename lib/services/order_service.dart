@@ -3,7 +3,10 @@ import 'package:sqflite/sqflite.dart';
 import '../models/arrangement_type.dart';
 import '../models/business_rule_exception.dart';
 import '../models/flower_selection.dart';
+import '../models/order.dart';
+import '../models/order_detail.dart';
 import '../models/order_draft.dart';
+import '../models/order_item.dart';
 import '../models/order_status.dart';
 import 'business_rules.dart';
 
@@ -54,6 +57,57 @@ class OrderService {
 
   final Database _database;
   final DateTime Function() _clock;
+
+  /// Mengambil daftar pesanan, opsional difilter berdasarkan [status].
+  Future<List<Order>> getAllOrders({OrderStatus? status}) async {
+    final rows = await _database.query(
+      'orders',
+      where: status == null ? null : 'status = ?',
+      whereArgs: status == null ? null : [status.dbValue],
+      orderBy: 'delivery_at ASC, created_at DESC',
+    );
+    return rows.map(Order.fromMap).toList(growable: false);
+  }
+
+  /// Mengambil detail lengkap satu pesanan beserta item dan snapshot bunganya.
+  Future<OrderDetail?> getOrderById(int orderId) async {
+    final orderRows = await _database.query(
+      'orders',
+      where: 'id = ?',
+      whereArgs: [orderId],
+      limit: 1,
+    );
+    if (orderRows.isEmpty) return null;
+
+    final order = Order.fromMap(orderRows.first);
+    final itemRows = await _database.query(
+      'order_items',
+      where: 'order_id = ?',
+      whereArgs: [orderId],
+      orderBy: 'id ASC',
+    );
+
+    final items = <OrderItemDetail>[];
+    for (final row in itemRows) {
+      final item = OrderItem.fromMap(row);
+      final flowerRows = await _database.query(
+        'order_item_flowers',
+        where: 'order_item_id = ?',
+        whereArgs: [item.id],
+        orderBy: 'id ASC',
+      );
+      items.add(
+        OrderItemDetail(
+          item: item,
+          flowers: flowerRows
+              .map(OrderFlowerRequirement.fromMap)
+              .toList(growable: false),
+        ),
+      );
+    }
+
+    return OrderDetail(order: order, items: items);
+  }
 
   /// Membuat pesanan beserta snapshot kebutuhan bunga. Stok belum dikurangi
   /// sampai [processOrder] dipanggil. Harga katalog dibaca dari database,
