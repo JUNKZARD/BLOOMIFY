@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../models/order_status.dart';
-import '../../providers/catalog_providers.dart';
-import '../../providers/flower_providers.dart';
-import '../../providers/order_providers.dart';
+import '../../models/dashboard_summary.dart';
+import '../../models/flower.dart';
+import '../../providers/report_providers.dart';
 import '../theme/bloomify_theme.dart';
+import '../widgets/formatters.dart';
+import '../widgets/order_card.dart';
+import '../widgets/responsive_grid.dart';
+import '../widgets/state_views.dart';
 import '../widgets/summary_stat_card.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -14,159 +17,421 @@ class DashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final flowersAsync = ref.watch(flowerListProvider);
-    final arrangementsAsync = ref.watch(arrangementListProvider);
-    final ordersAsync = ref.watch(orderListProvider);
-
-    final flowerCount = flowersAsync.maybeWhen(
-      data: (items) => items.length.toString(),
-      orElse: () => '-',
-    );
-    final lowStockCount = flowersAsync.maybeWhen(
-      data: (items) => items
-          .where((flower) => flower.stockStems <= flower.lowStockThreshold)
-          .length
-          .toString(),
-      orElse: () => '-',
-    );
-    final catalogCount = arrangementsAsync.maybeWhen(
-      data: (items) => items.length.toString(),
-      orElse: () => '-',
-    );
-    final activeOrderCount = ordersAsync.maybeWhen(
-      data: (items) => items
-          .where(
-            (o) =>
-                o.status == OrderStatus.pending ||
-                o.status == OrderStatus.processing ||
-                o.status == OrderStatus.ready,
-          )
-          .length
-          .toString(),
-      orElse: () => '-',
-    );
+    final summaryAsync = ref.watch(dashboardSummaryProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Bloomify')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const Text(
-            'Ringkasan Toko Bunga',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: BloomifyTheme.darkCharcoal,
-            ),
-          ),
-          const SizedBox(height: 12),
-          SummaryStatCard(
-            label: 'Jenis Bunga Aktif',
-            value: flowerCount,
-            icon: Icons.local_florist_outlined,
-            accentColor: BloomifyTheme.dustyRose,
-          ),
-          const SizedBox(height: 10),
-          SummaryStatCard(
-            label: 'Stok Menipis',
-            value: lowStockCount,
-            icon: Icons.warning_amber_rounded,
-            accentColor: BloomifyTheme.warningAmber,
-          ),
-          const SizedBox(height: 10),
-          SummaryStatCard(
-            label: 'Produk Katalog Aktif',
-            value: catalogCount,
-            icon: Icons.spa_outlined,
-            accentColor: BloomifyTheme.sageGreen,
-          ),
-          const SizedBox(height: 10),
-          SummaryStatCard(
-            label: 'Pesanan Aktif',
-            value: activeOrderCount,
-            icon: Icons.receipt_long_outlined,
-            accentColor: BloomifyTheme.dustyRose,
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            'Menu Pengelolaan',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: BloomifyTheme.darkCharcoal,
-            ),
-          ),
-          const SizedBox(height: 12),
-          _NavTile(
-            title: 'Inventori Bunga',
-            subtitle:
-                'Kelola jenis bunga, harga tangkai, dan stok masuk/keluar',
-            icon: Icons.inventory_2_outlined,
-            onTap: () => context.go('/inventory'),
-          ),
-          const SizedBox(height: 10),
-          _NavTile(
-            title: 'Katalog Rangkaian',
-            subtitle: 'Kelola buket, bunga meja, papan ucapan, dan komposisi',
-            icon: Icons.storefront_outlined,
-            onTap: () => context.go('/catalog'),
-          ),
-          const SizedBox(height: 10),
-          _NavTile(
-            title: 'Pesanan',
-            subtitle: 'Kelola pesanan masuk, pemrosesan stok, dan pengiriman',
-            icon: Icons.receipt_long_outlined,
-            onTap: () => context.go('/orders'),
+      appBar: AppBar(
+        title: const Text('Bloomify'),
+        actions: [
+          IconButton(
+            tooltip: 'Muat ulang ringkasan',
+            onPressed: () => ref.invalidate(dashboardSummaryProvider),
+            icon: const Icon(Icons.refresh_rounded),
           ),
         ],
+      ),
+      body: summaryAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, _) => ErrorStateView(
+          message: 'Gagal memuat ringkasan dashboard: $error',
+          onRetry: () => ref.invalidate(dashboardSummaryProvider),
+        ),
+        data: (summary) => ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            _TodaySalesCard(summary: summary),
+            const SizedBox(height: 16),
+            const _SectionHeader(title: 'Menu Pengelolaan'),
+            const SizedBox(height: 10),
+            ResponsiveGrid(
+              minItemWidth: 150,
+              maxColumns: 4,
+              children: [
+                _QuickNavCard(
+                  title: 'Inventori Bunga',
+                  icon: Icons.inventory_2_outlined,
+                  onTap: () => context.go('/inventory'),
+                ),
+                _QuickNavCard(
+                  title: 'Katalog Rangkaian',
+                  icon: Icons.storefront_outlined,
+                  onTap: () => context.go('/catalog'),
+                ),
+                _QuickNavCard(
+                  title: 'Pesanan',
+                  icon: Icons.receipt_long_outlined,
+                  onTap: () => context.go('/orders'),
+                ),
+                _QuickNavCard(
+                  title: 'Laporan Penjualan',
+                  icon: Icons.bar_chart_rounded,
+                  onTap: () => context.go('/reports'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            const _SectionHeader(title: 'Status Pesanan'),
+            const SizedBox(height: 10),
+            ResponsiveGrid(
+              minItemWidth: 150,
+              maxColumns: 4,
+              children: [
+                SummaryStatCard(
+                  label: 'Transaksi Selesai',
+                  value: '${summary.todayCompletedCount}',
+                  subtitle: 'Hari ini',
+                  icon: Icons.task_alt_rounded,
+                  accentColor: BloomifyTheme.sageGreen,
+                ),
+                SummaryStatCard(
+                  label: 'Menunggu Proses',
+                  value: '${summary.pendingCount}',
+                  subtitle: 'Pesanan pending',
+                  icon: Icons.hourglass_top_rounded,
+                  accentColor: BloomifyTheme.warningAmber,
+                ),
+                SummaryStatCard(
+                  label: 'Diproses',
+                  value: '${summary.processingCount}',
+                  subtitle: 'Sedang dirangkai',
+                  icon: Icons.content_cut_rounded,
+                  accentColor: BloomifyTheme.dustyRose,
+                ),
+                SummaryStatCard(
+                  label: 'Dalam Pengiriman',
+                  value: '${summary.inDeliveryCount}',
+                  subtitle: 'Diantar ke pelanggan',
+                  icon: Icons.local_shipping_outlined,
+                  accentColor: BloomifyTheme.dustyRose,
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            const _SectionHeader(title: 'Ringkasan Stok Bunga'),
+            const SizedBox(height: 10),
+            ResponsiveGrid(
+              minItemWidth: 140,
+              maxColumns: 3,
+              children: [
+                SummaryStatCard(
+                  label: 'Total Stok Bunga',
+                  value: '${summary.totalStockStems}',
+                  subtitle: 'tangkai tersedia',
+                  icon: Icons.inventory_2_outlined,
+                  accentColor: BloomifyTheme.sageGreen,
+                ),
+                SummaryStatCard(
+                  label: 'Jenis Bunga Aktif',
+                  value: '${summary.activeFlowerCount}',
+                  subtitle: 'jenis bunga',
+                  icon: Icons.local_florist_outlined,
+                  accentColor: BloomifyTheme.dustyRose,
+                ),
+                SummaryStatCard(
+                  label: 'Stok Menipis',
+                  value: '${summary.lowStockCount}',
+                  subtitle: 'perlu segera restok',
+                  icon: Icons.warning_amber_rounded,
+                  accentColor: BloomifyTheme.warningAmber,
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            const _SectionHeader(title: 'Daftar Stok Menipis'),
+            const SizedBox(height: 10),
+            if (summary.lowStockFlowers.isEmpty)
+              const _InfoCard(
+                icon: Icons.check_circle_outline_rounded,
+                message: 'Semua stok bunga berada di atas batas minimum.',
+              )
+            else ...[
+              for (final flower in summary.lowStockFlowers.take(5)) ...[
+                _LowStockTile(flower: flower),
+                const SizedBox(height: 8),
+              ],
+              if (summary.lowStockFlowers.length > 5)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => context.go('/inventory'),
+                    child: const Text('Lihat Semua di Inventori'),
+                  ),
+                ),
+            ],
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const _SectionHeader(title: 'Pesanan Terbaru'),
+                if (summary.recentOrders.isNotEmpty)
+                  TextButton(
+                    onPressed: () => context.go('/orders'),
+                    child: const Text('Lihat Semua'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (summary.recentOrders.isEmpty)
+              const _InfoCard(
+                icon: Icons.receipt_long_outlined,
+                message: 'Belum ada pesanan masuk.',
+              )
+            else
+              for (final order in summary.recentOrders) ...[
+                OrderCard(
+                  order: order,
+                  onTap: () {
+                    if (order.id != null) {
+                      context.push('/orders/${order.id}');
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
+              ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _NavTile extends StatelessWidget {
-  const _NavTile({
+class _TodaySalesCard extends StatelessWidget {
+  const _TodaySalesCard({required this.summary});
+
+  final DashboardSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: BloomifyTheme.dustyRose.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.payments_outlined,
+                    color: BloomifyTheme.dustyRose,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Total Penjualan Hari Ini',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: BloomifyTheme.mutedCharcoal,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Hanya pesanan berstatus selesai',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: BloomifyTheme.mutedCharcoal,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              formatRupiah(summary.todayRevenue),
+              key: const Key('dashboard_today_revenue'),
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                color: BloomifyTheme.darkCharcoal,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${summary.todayCompletedCount} transaksi selesai hari ini',
+              style: const TextStyle(
+                fontSize: 12,
+                color: BloomifyTheme.mutedCharcoal,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        color: BloomifyTheme.darkCharcoal,
+      ),
+    );
+  }
+}
+
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.icon, required this.message});
+
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: BloomifyTheme.sageGreen),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: BloomifyTheme.mutedCharcoal,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LowStockTile extends StatelessWidget {
+  const _LowStockTile({required this.flower});
+
+  final Flower flower;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => context.go('/inventory'),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: BloomifyTheme.warningAmber.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: BloomifyTheme.warningAmber,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      flower.name,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: BloomifyTheme.darkCharcoal,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Tersisa ${flower.stockStems} ${flower.unit} (minimum ${flower.lowStockThreshold})',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: BloomifyTheme.mutedCharcoal,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right,
+                color: BloomifyTheme.mutedCharcoal,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickNavCard extends StatelessWidget {
+  const _QuickNavCard({
     required this.title,
-    required this.subtitle,
     required this.icon,
     required this.onTap,
   });
 
   final String title;
-  final String subtitle;
   final IconData icon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: BloomifyTheme.dustyRose.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(icon, color: BloomifyTheme.dustyRose),
-        ),
-        title: Text(
-          title,
-          style: const TextStyle(
-            fontWeight: FontWeight.w700,
-            color: BloomifyTheme.darkCharcoal,
-          ),
-        ),
-        subtitle: Text(
-          subtitle,
-          style: const TextStyle(
-            fontSize: 12,
-            color: BloomifyTheme.mutedCharcoal,
-          ),
-        ),
-        trailing: const Icon(Icons.chevron_right),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: BloomifyTheme.dustyRose.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: BloomifyTheme.dustyRose, size: 20),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: BloomifyTheme.darkCharcoal,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
