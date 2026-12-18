@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../ui/screens/catalog_screen.dart';
 import '../ui/screens/create_order_screen.dart';
 import '../ui/screens/dashboard_screen.dart';
+import '../ui/screens/important_dates_screen.dart';
 import '../ui/screens/inventory_screen.dart';
 import '../ui/screens/order_detail_screen.dart';
 import '../ui/screens/orders_screen.dart';
@@ -33,6 +34,10 @@ GoRouter createBloomifyRouter({String initialLocation = '/'}) {
             path: '/orders',
             builder: (context, state) => const OrdersScreen(),
           ),
+          GoRoute(
+            path: '/important-dates',
+            builder: (context, state) => const ImportantDatesScreen(),
+          ),
         ],
       ),
       GoRoute(
@@ -60,6 +65,7 @@ class _BloomifyShell extends StatelessWidget {
     '/inventory' => 1,
     '/catalog' => 2,
     '/orders' => 3,
+    '/important-dates' => 4,
     _ => 0,
   };
 
@@ -79,6 +85,8 @@ class _BloomifyShell extends StatelessWidget {
               context.go('/catalog');
             case 3:
               context.go('/orders');
+            case 4:
+              context.go('/important-dates');
           }
         },
         destinations: const [
@@ -101,6 +109,11 @@ class _BloomifyShell extends StatelessWidget {
             icon: Icon(Icons.receipt_long_outlined),
             selectedIcon: Icon(Icons.receipt_long),
             label: 'Pesanan',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.notifications_active_outlined),
+            selectedIcon: Icon(Icons.notifications_active),
+            label: 'Pengingat',
           ),
         ],
       ),

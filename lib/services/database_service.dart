@@ -5,7 +5,7 @@ class DatabaseService {
   DatabaseService._();
 
   static final DatabaseService instance = DatabaseService._();
-  static const int databaseVersion = 2;
+  static const int databaseVersion = 3;
   static const String databaseName = 'bloomify.db';
 
   Database? _database;
@@ -156,9 +156,13 @@ class DatabaseService {
       CREATE TABLE important_dates (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         customer_id INTEGER NOT NULL,
+        event_type TEXT NOT NULL DEFAULT 'custom' CHECK(event_type IN ('birthday', 'anniversary', 'custom')),
         title TEXT NOT NULL,
         date_at INTEGER NOT NULL,
         note TEXT,
+        is_recurring INTEGER NOT NULL DEFAULT 0 CHECK(is_recurring IN (0, 1)),
+        is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0, 1)),
+        created_at INTEGER NOT NULL DEFAULT 0,
         FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE
       )
     ''');
@@ -190,6 +194,37 @@ class DatabaseService {
       await db.execute(
         'ALTER TABLE flowers ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0, 1))',
       );
+    }
+
+    if (oldVersion < 3 && newVersion >= 3) {
+      final tables = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'important_dates'",
+      );
+      if (tables.isEmpty) return;
+      final columns = await db.rawQuery('PRAGMA table_info(important_dates)');
+      final columnNames = columns
+          .map((column) => column['name'] as String)
+          .toSet();
+      if (!columnNames.contains('event_type')) {
+        await db.execute(
+          "ALTER TABLE important_dates ADD COLUMN event_type TEXT NOT NULL DEFAULT 'custom' CHECK(event_type IN ('birthday', 'anniversary', 'custom'))",
+        );
+      }
+      if (!columnNames.contains('is_recurring')) {
+        await db.execute(
+          'ALTER TABLE important_dates ADD COLUMN is_recurring INTEGER NOT NULL DEFAULT 0 CHECK(is_recurring IN (0, 1))',
+        );
+      }
+      if (!columnNames.contains('is_active')) {
+        await db.execute(
+          'ALTER TABLE important_dates ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0, 1))',
+        );
+      }
+      if (!columnNames.contains('created_at')) {
+        await db.execute(
+          'ALTER TABLE important_dates ADD COLUMN created_at INTEGER NOT NULL DEFAULT 0',
+        );
+      }
     }
   }
 

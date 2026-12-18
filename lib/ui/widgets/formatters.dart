@@ -14,22 +14,29 @@ String formatRupiah(int amount) {
   return '${isNegative ? '-' : ''}Rp$buffer';
 }
 
+final _monthNames = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
+
+String _twoDigits(int n) => n.toString().padLeft(2, '0');
+
+String formatDate(DateTime date) {
+  final monthName = _monthNames[date.month - 1];
+  return '${_twoDigits(date.day)} $monthName ${date.year}';
+}
+
 String formatDateTime(DateTime dateTime) {
-  String twoDigits(int n) => n.toString().padLeft(2, '0');
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'Mei',
-    'Jun',
-    'Jul',
-    'Agu',
-    'Sep',
-    'Okt',
-    'Nov',
-    'Des',
-  ];
-  final monthName = months[dateTime.month - 1];
-  return '${twoDigits(dateTime.day)} $monthName ${dateTime.year}, ${twoDigits(dateTime.hour)}:${twoDigits(dateTime.minute)}';
+  final monthName = _monthNames[dateTime.month - 1];
+  return '${_twoDigits(dateTime.day)} $monthName ${dateTime.year}, ${_twoDigits(dateTime.hour)}:${_twoDigits(dateTime.minute)}';
 }
