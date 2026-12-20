@@ -9,6 +9,7 @@ import '../../models/order_draft.dart';
 import '../../providers/catalog_providers.dart';
 import '../../providers/flower_providers.dart';
 import '../../providers/order_providers.dart';
+import '../../providers/report_providers.dart';
 import '../../services/business_rules.dart';
 import '../theme/bloomify_theme.dart';
 import '../widgets/formatters.dart';
@@ -177,6 +178,7 @@ class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
       );
 
       ref.invalidate(orderListProvider);
+      ref.invalidate(dashboardSummaryProvider);
       if (mounted) Navigator.of(context).pop(true);
     } on BusinessRuleException catch (e) {
       if (mounted) setState(() => _errorMessage = e.message);

@@ -5,6 +5,7 @@ import '../../models/business_rule_exception.dart';
 import '../../models/order_status.dart';
 import '../../providers/flower_providers.dart';
 import '../../providers/order_providers.dart';
+import '../../providers/report_providers.dart';
 import '../theme/bloomify_theme.dart';
 import '../widgets/formatters.dart';
 import '../widgets/order_status_badge.dart';
@@ -27,6 +28,8 @@ class _OrderDetailScreenState extends ConsumerState<OrderDetailScreen> {
     ref.invalidate(orderDetailProvider(widget.orderId));
     ref.invalidate(flowerListProvider);
     ref.invalidate(flowerStockProvider);
+    ref.invalidate(dashboardSummaryProvider);
+    ref.invalidate(salesReportProvider);
   }
 
   Future<void> _handleProcessOrder() async {

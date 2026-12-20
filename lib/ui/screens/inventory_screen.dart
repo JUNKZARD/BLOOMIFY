@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/flower.dart';
 import '../../providers/catalog_providers.dart';
 import '../../providers/flower_providers.dart';
+import '../../providers/report_providers.dart';
 import '../theme/bloomify_theme.dart';
 import '../widgets/flower_card.dart';
 import '../widgets/flower_form_dialog.dart';
@@ -32,6 +33,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     ref.invalidate(flowerListProvider);
     ref.invalidate(flowerStockProvider);
     ref.invalidate(arrangementCatalogDetailsProvider);
+    ref.invalidate(dashboardSummaryProvider);
     if (flowerId != null) {
       ref.invalidate(flowerDetailProvider(flowerId));
     }

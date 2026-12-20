@@ -14,7 +14,7 @@ String formatRupiah(int amount) {
   return '${isNegative ? '-' : ''}Rp$buffer';
 }
 
-final _monthNames = [
+const _monthNames = [
   'Jan',
   'Feb',
   'Mar',
