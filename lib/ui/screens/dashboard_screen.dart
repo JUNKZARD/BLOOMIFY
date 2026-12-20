@@ -4,7 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../models/dashboard_summary.dart';
 import '../../models/flower.dart';
+import '../../models/important_date.dart';
+import '../../providers/important_date_providers.dart';
 import '../../providers/report_providers.dart';
+import '../../services/reminder_logic.dart';
 import '../theme/bloomify_theme.dart';
 import '../widgets/formatters.dart';
 import '../widgets/order_card.dart';
@@ -13,11 +16,15 @@ import '../widgets/state_views.dart';
 import '../widgets/summary_stat_card.dart';
 
 class DashboardScreen extends ConsumerWidget {
-  const DashboardScreen({super.key});
+  const DashboardScreen({super.key, this.now});
+
+  /// Opsional untuk pengujian agar reminder relatif terhadap waktu tetap.
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final summaryAsync = ref.watch(dashboardSummaryProvider);
+    final importantDatesAsync = ref.watch(importantDateListProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -67,7 +74,19 @@ class DashboardScreen extends ConsumerWidget {
                   icon: Icons.bar_chart_rounded,
                   onTap: () => context.go('/reports'),
                 ),
+                _QuickNavCard(
+                  title: 'Important Dates',
+                  icon: Icons.notifications_active_outlined,
+                  onTap: () => context.go('/important-dates'),
+                ),
               ],
+            ),
+            const SizedBox(height: 20),
+            const _SectionHeader(title: 'Pengingat Tanggal Penting'),
+            const SizedBox(height: 10),
+            _DashboardImportantDates(
+              datesAsync: importantDatesAsync,
+              now: now ?? DateTime.now(),
             ),
             const SizedBox(height: 20),
             const _SectionHeader(title: 'Status Pesanan'),
@@ -431,6 +450,148 @@ class _QuickNavCard extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashboardImportantDates extends StatelessWidget {
+  const _DashboardImportantDates({required this.datesAsync, required this.now});
+
+  final AsyncValue<List<ImportantDate>> datesAsync;
+  final DateTime now;
+
+  String _daysLabel(int days) => switch (days) {
+    0 => 'Hari ini',
+    1 => 'Besok',
+    _ => '$days hari lagi',
+  };
+
+  IconData _typeIcon(ImportantDateType type) => switch (type) {
+    ImportantDateType.birthday => Icons.cake_outlined,
+    ImportantDateType.anniversary => Icons.favorite_border,
+    ImportantDateType.custom => Icons.event_outlined,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: datesAsync.when(
+          loading: () => const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+          error: (error, _) => const Text(
+            'Gagal memuat pengingat tanggal penting.',
+            style: TextStyle(fontSize: 13, color: BloomifyTheme.mutedCharcoal),
+          ),
+          data: (dates) {
+            final upcoming = ReminderLogic.getUpcomingDates(
+              dates,
+              referenceDate: now,
+            );
+            final todayEvents = upcoming
+                .where((item) => item.daysUntil == 0)
+                .length;
+            final nearest = upcoming.take(3).toList(growable: false);
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.notifications_active_outlined,
+                      size: 18,
+                      color: BloomifyTheme.dustyRose,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        todayEvents == 0
+                            ? 'Tidak ada event hari ini'
+                            : '$todayEvents event hari ini',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: BloomifyTheme.darkCharcoal,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                if (nearest.isEmpty)
+                  const Text(
+                    'Belum ada pengingat tanggal penting. Tambahkan ulang tahun atau anniversary pelanggan.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: BloomifyTheme.mutedCharcoal,
+                    ),
+                  )
+                else
+                  for (final item in nearest) ...[
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            color: BloomifyTheme.dustyRose.withValues(
+                              alpha: 0.12,
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            _typeIcon(item.importantDate.eventType),
+                            size: 17,
+                            color: BloomifyTheme.dustyRose,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${item.importantDate.customerName ?? 'Pelanggan #${item.importantDate.customerId}'} • ${item.importantDate.title}',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: BloomifyTheme.darkCharcoal,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${formatDate(item.occurrenceDate)} • ${_daysLabel(item.daysUntil)}',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: BloomifyTheme.mutedCharcoal,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: OutlinedButton.icon(
+                    key: const Key('dashboard_important_dates_button'),
+                    onPressed: () => context.go('/important-dates'),
+                    icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                    label: const Text('Lihat Pengingat'),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
