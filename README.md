@@ -341,52 +341,52 @@ Seluruh screenshot berikut merupakan tangkapan layar asli aplikasi Bloomify yang
 
 | No | Layar | File |
 |---|---|---|
-| 1 | Dashboard | `docs/screenshots/foto/dashboard_beranda.webp` |
-| 2 | Inventori Bunga | `docs/screenshots/foto/dashboard_inventori.webp` |
-| 3 | Katalog Rangkaian | `docs/screenshots/foto/katalog.webp` |
-| 4 | Manajemen Pesanan | `docs/screenshots/foto/dashboard_pesanan.webp`, `docs/screenshots/foto/pesanan_ditolak.webp` |
-| 5 | Laporan Penjualan | `docs/screenshots/foto/dashboard_laporan.webp` |
-| 6 | Pengingat Tanggal Penting | `docs/screenshots/foto/dashboard_dates.webp` |
+| 1 | Dashboard | `docs/screenshots/foto/dashboard_beranda.jpg` |
+| 2 | Inventori Bunga | `docs/screenshots/foto/dashboard_inventori.jpg` |
+| 3 | Katalog Rangkaian | `docs/screenshots/foto/katalog.jpg` |
+| 4 | Manajemen Pesanan | `docs/screenshots/foto/dashboard_pesanan.jpg`, `docs/screenshots/foto/pesanan_ditolak.jpg` |
+| 5 | Laporan Penjualan | `docs/screenshots/foto/dashboard_laporan.jpg` |
+| 6 | Pengingat Tanggal Penting | `docs/screenshots/foto/dashboard_dates.jpg` |
 
 ### 1. Dashboard
 
 Tampilan utama Dashboard dengan ringkasan penjualan hari ini, menu pengelolaan, ringkasan status pesanan dan stok, serta pengingat tanggal penting.
 
-![Dashboard Bloomify](docs/screenshots/foto/dashboard_beranda.webp)
+![Dashboard Bloomify](docs/screenshots/foto/dashboard_beranda.jpg)
 
 ### 2. Inventori Bunga
 
 Daftar jenis bunga beserta harga per tangkai, stok, indikator stok aman, dan aksi penyesuaian stok.
 
-![Inventori Bunga Bloomify](docs/screenshots/foto/dashboard_inventori.webp)
+![Inventori Bunga Bloomify](docs/screenshots/foto/dashboard_inventori.jpg)
 
 ### 3. Katalog Rangkaian
 
 Daftar produk katalog berupa buket beserta harga, komposisi bunga, filter kategori, dan aksi pengelolaan.
 
-![Katalog Rangkaian Bloomify](docs/screenshots/foto/katalog.webp)
+![Katalog Rangkaian Bloomify](docs/screenshots/foto/katalog.jpg)
 
 ### 4. Manajemen Pesanan
 
 Daftar pesanan dengan ringkasan status, pencarian, filter status, dan detail jadwal pengiriman.
 
-![Daftar Pesanan Bloomify](docs/screenshots/foto/dashboard_pesanan.webp)
+![Daftar Pesanan Bloomify](docs/screenshots/foto/dashboard_pesanan.jpg)
 
 Tampilan detail pesanan yang ditolak karena stok bunga tidak mencukupi beserta rincian kekurangan stok.
 
-![Detail Pesanan Ditolak Bloomify](docs/screenshots/foto/pesanan_ditolak.webp)
+![Detail Pesanan Ditolak Bloomify](docs/screenshots/foto/pesanan_ditolak.jpg)
 
 ### 5. Laporan Penjualan
 
 Tampilan Laporan Penjualan beserta filter periode. Screenshot ini menampilkan kondisi belum ada pesanan selesai pada periode terpilih.
 
-![Laporan Penjualan Bloomify](docs/screenshots/foto/dashboard_laporan.webp)
+![Laporan Penjualan Bloomify](docs/screenshots/foto/dashboard_laporan.jpg)
 
 ### 6. Pengingat Tanggal Penting
 
 Daftar pengingat tanggal penting pelanggan beserta kategori event, status pengulangan tahunan, pencarian, filter kategori, dan ringkasan event mendatang.
 
-![Pengingat Tanggal Penting Bloomify](docs/screenshots/foto/dashboard_dates.webp)
+![Pengingat Tanggal Penting Bloomify](docs/screenshots/foto/dashboard_dates.jpg)
 
 Daftar file dan keterangan screenshot juga tersedia di [`docs/screenshots/README.md`](docs/screenshots/README.md).
 

@@ -6,13 +6,13 @@ Folder ini menyimpan screenshot asli aplikasi Bloomify. Seluruh file berada di `
 
 | No | Layar | File | Kondisi Tampilan |
 |---|---|---|---|
-| 1 | Dashboard | `foto/dashboard_beranda.webp` | Ringkasan penjualan hari ini, menu pengelolaan, dan pengingat |
-| 2 | Inventori Bunga | `foto/dashboard_inventori.webp` | Daftar bunga dan stok |
-| 3 | Katalog Rangkaian | `foto/katalog.webp` | Daftar katalog buket dan komposisinya |
-| 4 | Manajemen Pesanan | `foto/dashboard_pesanan.webp` | Daftar pesanan dan filter status |
-| 4 | Manajemen Pesanan | `foto/pesanan_ditolak.webp` | Detail pesanan ditolak karena stok kurang |
-| 5 | Laporan Penjualan | `foto/dashboard_laporan.webp` | Filter periode dan empty state saat belum ada penjualan |
-| 6 | Pengingat Tanggal Penting | `foto/dashboard_dates.webp` | Daftar pengingat dan ringkasan event |
+| 1 | Dashboard | `foto/dashboard_beranda.jpg` | Ringkasan penjualan hari ini, menu pengelolaan, dan pengingat |
+| 2 | Inventori Bunga | `foto/dashboard_inventori.jpg` | Daftar bunga dan stok |
+| 3 | Katalog Rangkaian | `foto/katalog.jpg` | Daftar katalog buket dan komposisinya |
+| 4 | Manajemen Pesanan | `foto/dashboard_pesanan.jpg` | Daftar pesanan dan filter status |
+| 4 | Manajemen Pesanan | `foto/pesanan_ditolak.jpg` | Detail pesanan ditolak karena stok kurang |
+| 5 | Laporan Penjualan | `foto/dashboard_laporan.jpg` | Filter periode dan empty state saat belum ada penjualan |
+| 6 | Pengingat Tanggal Penting | `foto/dashboard_dates.jpg` | Daftar pengingat dan ringkasan event |
 
 Jumlah screenshot aktual: 7 file untuk 6 target layar.
 
