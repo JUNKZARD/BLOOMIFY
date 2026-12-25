@@ -6,6 +6,7 @@
 [![Dart](https://img.shields.io/badge/Dart-%5E3.11.5-0175C2?logo=dart&logoColor=white)](https://dart.dev)
 [![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://pub.dev/packages/sqflite)
 [![Riverpod](https://img.shields.io/badge/State-Riverpod-3F51B5)](https://pub.dev/packages/flutter_riverpod)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Bloomify adalah aplikasi mobile untuk mendukung operasional harian toko bunga, mulai dari pengelolaan inventori bunga, katalog rangkaian, pesanan dan pengiriman, laporan penjualan, hingga pengingat tanggal penting pelanggan. Seluruh data disimpan secara lokal di perangkat menggunakan SQLite tanpa memerlukan server backend.
 
@@ -420,4 +421,10 @@ Folder `build/` diabaikan oleh Git sehingga APK release tidak tersedia di reposi
 ## Repository dan Lisensi
 
 - **Repository:** [github.com/JUNKZARD/BLOOMIFY](https://github.com/JUNKZARD/BLOOMIFY)
-- **Lisensi:** belum ditetapkan oleh pemilik project. Repository ini belum memiliki lisensi open-source.
+- **Lisensi:** [MIT License](LICENSE)
+
+Bloomify didistribusikan di bawah **MIT License**. Anda bebas menggunakan, menyalin, memodifikasi, menggabungkan, menerbitkan, mendistribusikan, dan menjual salinan perangkat lunak ini dengan syarat mencantumkan hak cipta serta izin MIT pada salinan atau bagian substansial perangkat lunak.
+
+Perangkat lunak disediakan "sebagaimana adanya" (*as is*) tanpa jaminan apa pun, baik tersurat maupun tersirat. Lihat file [`LICENSE`](LICENSE) untuk ketentuan lengkap.
+
+Copyright © 2026 Anak Agung Gde Agung Pandu Aria Putra.
