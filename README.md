@@ -337,26 +337,58 @@ Pengujian E2E pada perangkat Android fisik/emulator belum dilakukan karena packa
 
 ## Screenshot Aplikasi
 
-Lokasi screenshot: `docs/screenshots/`.
+Seluruh screenshot berikut merupakan tangkapan layar asli aplikasi Bloomify yang tersimpan di folder `docs/screenshots/foto/`.
 
-Saat ini belum ada file screenshot aplikasi yang tersimpan di repository. Screenshot aktual perlu diambil langsung dari aplikasi Bloomify yang berjalan, bukan gambar AI, mockup, atau gambar stok internet.
+| No | Layar | File |
+|---|---|---|
+| 1 | Dashboard | `docs/screenshots/foto/dashboard_beranda.webp` |
+| 2 | Inventori Bunga | `docs/screenshots/foto/dashboard_inventori.webp` |
+| 3 | Katalog Rangkaian | `docs/screenshots/foto/katalog.webp` |
+| 4 | Manajemen Pesanan | `docs/screenshots/foto/dashboard_pesanan.webp`, `docs/screenshots/foto/pesanan_ditolak.webp` |
+| 5 | Laporan Penjualan | `docs/screenshots/foto/dashboard_laporan.webp` |
+| 6 | Pengingat Tanggal Penting | `docs/screenshots/foto/dashboard_dates.webp` |
 
-| No | Nama File | Layar | Status |
-|---|---|---|---|
-| 1 | `docs/screenshots/01-dashboard.png` | Dashboard | Belum tersedia |
-| 2 | `docs/screenshots/02-inventory.png` | Inventori Bunga | Belum tersedia |
-| 3 | `docs/screenshots/03-catalog.png` | Katalog Rangkaian | Belum tersedia |
-| 4 | `docs/screenshots/04-order-management.png` | Pesanan | Belum tersedia |
-| 5 | `docs/screenshots/05-sales-reports.png` | Laporan Penjualan | Belum tersedia |
-| 6 | `docs/screenshots/06-important-date-reminders.png` | Pengingat Tanggal Penting | Belum tersedia |
+### 1. Dashboard
 
-Setelah screenshot asli tersedia, tampilkan dengan Markdown image syntax menggunakan relative path:
+Tampilan utama Dashboard dengan ringkasan penjualan hari ini, menu pengelolaan, ringkasan status pesanan dan stok, serta pengingat tanggal penting.
 
-```markdown
-![Dashboard Bloomify](docs/screenshots/01-dashboard.png)
-```
+![Dashboard Bloomify](docs/screenshots/foto/dashboard_beranda.webp)
 
-Panduan daftar screenshot tersedia di [`docs/screenshots/README.md`](docs/screenshots/README.md).
+### 2. Inventori Bunga
+
+Daftar jenis bunga beserta harga per tangkai, stok, indikator stok aman, dan aksi penyesuaian stok.
+
+![Inventori Bunga Bloomify](docs/screenshots/foto/dashboard_inventori.webp)
+
+### 3. Katalog Rangkaian
+
+Daftar produk katalog berupa buket beserta harga, komposisi bunga, filter kategori, dan aksi pengelolaan.
+
+![Katalog Rangkaian Bloomify](docs/screenshots/foto/katalog.webp)
+
+### 4. Manajemen Pesanan
+
+Daftar pesanan dengan ringkasan status, pencarian, filter status, dan detail jadwal pengiriman.
+
+![Daftar Pesanan Bloomify](docs/screenshots/foto/dashboard_pesanan.webp)
+
+Tampilan detail pesanan yang ditolak karena stok bunga tidak mencukupi beserta rincian kekurangan stok.
+
+![Detail Pesanan Ditolak Bloomify](docs/screenshots/foto/pesanan_ditolak.webp)
+
+### 5. Laporan Penjualan
+
+Tampilan Laporan Penjualan beserta filter periode. Screenshot ini menampilkan kondisi belum ada pesanan selesai pada periode terpilih.
+
+![Laporan Penjualan Bloomify](docs/screenshots/foto/dashboard_laporan.webp)
+
+### 6. Pengingat Tanggal Penting
+
+Daftar pengingat tanggal penting pelanggan beserta kategori event, status pengulangan tahunan, pencarian, filter kategori, dan ringkasan event mendatang.
+
+![Pengingat Tanggal Penting Bloomify](docs/screenshots/foto/dashboard_dates.webp)
+
+Daftar file dan keterangan screenshot juga tersedia di [`docs/screenshots/README.md`](docs/screenshots/README.md).
 
 ## Keterbatasan
 
