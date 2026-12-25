@@ -397,12 +397,14 @@ class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
-                                'Item Katalog',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  color: BloomifyTheme.darkCharcoal,
+                              const Expanded(
+                                child: Text(
+                                  'Item Katalog',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: BloomifyTheme.darkCharcoal,
+                                  ),
                                 ),
                               ),
                               TextButton.icon(
@@ -485,14 +487,17 @@ class _CreateOrderScreenState extends ConsumerState<CreateOrderScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const Text(
-                                'Buket Custom (+Rp25.000 wrapping)',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  color: BloomifyTheme.darkCharcoal,
+                              const Expanded(
+                                child: Text(
+                                  'Buket Custom (+Rp25.000 wrapping)',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: BloomifyTheme.darkCharcoal,
+                                  ),
                                 ),
                               ),
+                              const SizedBox(width: 8),
                               TextButton.icon(
                                 key: const Key('add_custom_flower_button'),
                                 onPressed: flowers.isEmpty
