@@ -2,9 +2,30 @@
 
 **Aplikasi Manajemen Toko Bunga Berbasis Flutter**
 
-Bloomify adalah aplikasi mobile untuk membantu operasional toko bunga dalam mengelola katalog rangkaian, inventori bunga, pesanan, pengiriman, laporan penjualan, dan pengingat tanggal penting pelanggan. Seluruh data disimpan secara lokal menggunakan SQLite sehingga aplikasi dapat digunakan tanpa server backend.
+[![Flutter](https://img.shields.io/badge/Flutter-3.41.9-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Dart](https://img.shields.io/badge/Dart-%5E3.11.5-0175C2?logo=dart&logoColor=white)](https://dart.dev)
+[![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://pub.dev/packages/sqflite)
+[![Riverpod](https://img.shields.io/badge/State-Riverpod-3F51B5)](https://pub.dev/packages/flutter_riverpod)
 
-Repository: [https://github.com/JUNKZARD/BLOOMIFY](https://github.com/JUNKZARD/BLOOMIFY)
+Bloomify adalah aplikasi mobile untuk mendukung operasional harian toko bunga, mulai dari pengelolaan inventori bunga, katalog rangkaian, pesanan dan pengiriman, laporan penjualan, hingga pengingat tanggal penting pelanggan. Seluruh data disimpan secara lokal di perangkat menggunakan SQLite tanpa memerlukan server backend.
+
+**Repository:** [github.com/JUNKZARD/BLOOMIFY](https://github.com/JUNKZARD/BLOOMIFY)
+
+## Daftar Isi
+
+1. [Identitas Pengembang](#identitas-pengembang)
+2. [Tentang Aplikasi](#tentang-aplikasi)
+3. [Fitur Utama](#fitur-utama)
+4. [Aturan Bisnis](#aturan-bisnis)
+5. [Teknologi](#teknologi)
+6. [Arsitektur dan Struktur Proyek](#arsitektur-dan-struktur-proyek)
+7. [Database](#database)
+8. [Instalasi dan Menjalankan Aplikasi](#instalasi-dan-menjalankan-aplikasi)
+9. [Pengujian](#pengujian)
+10. [Screenshot Aplikasi](#screenshot-aplikasi)
+11. [Keterbatasan](#keterbatasan)
+12. [Build APK Release](#build-apk-release)
+13. [Repository dan Lisensi](#repository-dan-lisensi)
 
 ## Identitas Pengembang
 
@@ -13,179 +34,182 @@ Repository: [https://github.com/JUNKZARD/BLOOMIFY](https://github.com/JUNKZARD/B
 | Nama Lengkap | Anak Agung Gde Agung Pandu Aria Putra |
 | NIM | 2401020090 |
 | Program Studi | Informatika |
-| Mata Kuliah | Pemograman mobile |
+| Mata Kuliah | Pemrograman Mobile |
 
-## Project Overview
+## Tentang Aplikasi
 
 ### Latar Belakang
 
-Pengelolaan toko bunga melibatkan banyak pencatatan yang saling berkaitan, mulai dari stok tangkai bunga, komposisi rangkaian, pesanan pelanggan, jadwal pengiriman, hingga laporan penjualan. Jika dilakukan secara manual, data stok dan pesanan mudah tidak sinkron. Bloomify hadir sebagai aplikasi Flutter yang menyatukan proses-proses tersebut dalam satu basis data lokal di perangkat.
+Operasional toko bunga melibatkan banyak data yang saling terkait: stok tangkai bunga, komposisi rangkaian, pesanan pelanggan, jadwal pengiriman, dan laporan penjualan. Pencatatan manual berisiko menimbulkan selisih stok dan kesalahan perhitungan harga. Bloomify menyatukan proses tersebut dalam satu aplikasi berbasis Flutter dengan basis data lokal.
 
-### Tujuan Pengembangan
+### Tujuan
 
 - Menyediakan pencatatan inventori bunga dan pergerakan stok yang terukur.
-- Memudahkan pengelolaan katalog rangkaian bunga beserta komposisinya.
-- Menangani alur pesanan dari pembuatan hingga selesai atau dibatalkan, termasuk pengurangan dan pengembalian stok.
-- Menyajikan ringkasan dashboard dan laporan penjualan berdasarkan data transaksi nyata.
-- Membantu mengingat tanggal penting pelanggan seperti ulang tahun dan anniversary.
+- Memudahkan pengelolaan katalog rangkaian beserta komposisi bunganya.
+- Menangani alur pesanan dari pembuatan hingga selesai atau dibatalkan.
+- Menjaga konsistensi stok saat pesanan diproses maupun dibatalkan.
+- Menyajikan ringkasan dashboard dan laporan penjualan berdasarkan transaksi nyata.
+- Membantu mengingat tanggal penting pelanggan.
 
 ### Permasalahan yang Diselesaikan
 
-- Pencatatan stok bunga yang tersebar dan sulit dipantau ketika stok menipis.
-- Perhitungan harga rangkaian katalog maupun buket custom yang rawan keliru.
-- Risiko stok tidak konsisten saat pesanan diproses atau dibatalkan.
-- Validasi jadwal pengiriman dan ongkir yang bergantung pada jarak dan jenis produk.
-- Kebutuhan laporan penjualan yang hanya menghitung transaksi berstatus selesai (`completed`).
-- Pengingat tanggal penting pelanggan yang sering terlewat.
+- Data stok bunga tersebar dan sulit dipantau ketika stok menipis.
+- Harga katalog dan buket custom rawan salah hitung.
+- Stok tidak konsisten saat pesanan diproses atau dibatalkan.
+- Validasi jadwal pengiriman dan ongkos kirim masih dilakukan manual.
+- Laporan penjualan membutuhkan data akurat yang hanya menghitung transaksi selesai.
+- Tanggal penting pelanggan seperti ulang tahun dan anniversary mudah terlewat.
 
 ### Target Pengguna
 
-Pemilik toko bunga, staf administrasi, dan florist yang mengelola operasional harian toko bunga dari perangkat mobile.
+Pemilik toko bunga, staf administrasi, dan florist yang mengelola operasional toko bunga melalui perangkat mobile.
 
-## Features
+## Fitur Utama
 
-### A. Inventory Management
+### A. Manajemen Inventori (Inventory Management)
 
-- CRUD jenis bunga: nama, harga per tangkai, stok, satuan (default `tangkai`), dan batas stok minimum.
-- Pengelolaan stok per tangkai melalui penyesuaian stok masuk atau keluar dengan alasan wajib diisi.
-- Pencatatan setiap perubahan stok ke tabel `stock_movements` (alasan `initial_stock`, `order_processed`, `order_cancelled`, atau alasan bebas dari penyesuaian manual).
+- Tambah, lihat, ubah, cari, dan arsipkan jenis bunga.
+- Pencatatan harga per tangkai, stok tangkai, satuan (default `tangkai`), dan batas stok minimum.
+- Penyesuaian stok masuk dan keluar dengan alasan yang wajib diisi.
+- Riwayat pergerakan stok tersimpan di tabel `stock_movements`.
 - Validasi stok: perubahan tidak boleh nol, stok tidak boleh negatif, dan nama bunga tidak boleh duplikat.
-- Indikator stok menipis berdasarkan `low_stock_threshold`, ringkasan jumlah jenis bunga aktif, total tangkai, dan daftar stok menipis.
-- Pencarian nama bunga dan pengarsipan bunga (soft delete melalui `is_active`) tanpa menghapus riwayat transaksi.
+- Indikator stok menipis berdasarkan `low_stock_threshold`.
+- Pengarsipan bunga menggunakan soft delete (`is_active`) tanpa menghapus riwayat transaksi.
 
-### B. Flower Catalog Management
+### B. Manajemen Katalog Rangkaian (Catalog Management)
 
 - Katalog tiga jenis rangkaian: buket (`bouquet`), bunga meja (`table_flower`), dan papan ucapan (`congratulatory_board`).
-- CRUD produk katalog beserta nama, tipe, harga, dan deskripsi.
-- Pengelolaan komposisi bunga per rangkaian (`arrangement_flowers`) dengan jumlah tangkai per unit.
-- Validasi komposisi: minimal satu bunga, jumlah tangkai lebih dari nol, tidak ada bunga duplikat, dan bunga yang sudah diarsipkan tidak dapat dipilih.
-- Filter kategori, pencarian nama produk, dan opsi menampilkan produk terarsip.
+- Tambah, lihat, ubah, cari, filter kategori, dan arsipkan produk katalog.
+- Pengelolaan komposisi bunga per rangkaian (`arrangement_flowers`) beserta jumlah tangkai per unit.
+- Validasi komposisi: minimal satu bunga, jumlah tangkai lebih dari nol, tidak boleh duplikat, dan bunga arsip tidak dapat dipilih.
 - Perubahan katalog tidak mengubah snapshot data pada pesanan yang sudah dibuat.
 
-### C. Order Management
+### C. Manajemen Pesanan (Order Management)
 
-- Pemesanan produk katalog dan pesanan buket custom dengan memilih jenis bunga serta jumlah tangkai per buket.
-- Input data pelanggan (nama, nomor telepon), alamat pengiriman, jarak pengiriman (km), jadwal pengiriman, dan kartu ucapan.
-- Perhitungan otomatis harga item katalog, harga buket custom, subtotal, ongkos kirim, dan total pesanan.
-- Validasi jadwal pengiriman sesuai lead time setiap tipe rangkaian dan batas maksimal 150 karakter kartu ucapan.
-- Daftar pesanan dengan pencarian nama/telepon pelanggan dan filter status.
-- Detail pesanan menampilkan rincian item, kebutuhan bunga, kartu ucapan, subtotal, ongkir, dan total.
-- Alur status pesanan: `pending` → `processing` → `ready` → `completed`, serta status `rejected` atau `cancelled`.
-- Status pengiriman: `waiting` → `on_delivery` → `delivered`.
-- Proses pesanan (`pending` → `processing`) mengurangi stok secara atomik dan menolak pesanan (`rejected`) jika stok tidak mencukupi.
+- Pemesanan produk katalog dan buket custom dengan pilihan jenis bunga serta jumlah tangkai.
+- Input nama dan nomor telepon pelanggan, alamat pengiriman, jarak pengiriman, jadwal pengiriman, dan kartu ucapan.
+- Perhitungan otomatis harga item, harga buket custom, subtotal, ongkos kirim, dan total pesanan.
+- Validasi lead time pengiriman dan batas 150 karakter kartu ucapan.
+- Daftar pesanan dengan pencarian pelanggan dan filter status.
+- Detail pesanan menampilkan item, kebutuhan bunga, kartu ucapan, subtotal, ongkos kirim, dan total.
+- Alur status pesanan: `pending` → `processing` → `ready` → `completed`, serta `rejected` atau `cancelled`.
+- Alur status pengiriman: `waiting` → `on_delivery` → `delivered`.
+- Pemrosesan pesanan mengurangi stok secara atomik dan menolak pesanan bila stok tidak mencukupi.
 - Pembatalan pesanan mengembalikan stok tepat satu kali untuk pesanan yang stoknya sudah dipotong.
 
 ### D. Dashboard
 
-- Ringkasan total penjualan hari ini (hanya pesanan `completed`), jumlah transaksi selesai hari ini.
-- Ringkasan status pesanan: menunggu proses (`pending`), diproses (`processing`), dan dalam pengiriman (`on_delivery`).
-- Ringkasan inventori: total stok tangkai, jumlah jenis bunga aktif, jumlah bunga dengan stok menipis, serta daftar stok menipis.
+- Ringkasan total penjualan hari ini dan jumlah transaksi selesai hari ini.
+- Ringkasan jumlah pesanan `pending`, `processing`, dan dalam pengiriman.
+- Ringkasan inventori: total stok tangkai, jumlah jenis bunga aktif, jumlah stok menipis, dan daftar bunga yang perlu restok.
 - Daftar pesanan terbaru (maksimal 5 pesanan).
 - Ringkasan pengingat tanggal penting: jumlah event hari ini dan maksimal 3 pengingat terdekat.
-- Menu navigasi cepat ke Inventori, Katalog, Pesanan, Laporan Penjualan, dan Important Dates.
+- Navigasi cepat ke Inventori, Katalog, Pesanan, Laporan Penjualan, dan Important Dates.
 
-### E. Sales Reports
+### E. Laporan Penjualan (Sales Reports)
 
-- Laporan penjualan dengan filter periode: Hari Ini, 7 Hari Terakhir, 30 Hari Terakhir, Bulan Ini, dan Rentang Kustom melalui date range picker.
-- Ringkasan total pendapatan (termasuk ongkir), jumlah transaksi selesai, dan rata-rata nilai transaksi.
-- Grafik batang harian menggunakan `fl_chart`.
-- Produk terlaris berdasarkan jumlah terjual (maksimal 5 produk) dan pendapatan produk tertinggi (maksimal 5 produk).
+- Filter periode: Hari Ini, 7 Hari Terakhir, 30 Hari Terakhir, Bulan Ini, dan Rentang Kustom.
+- Ringkasan total pendapatan, jumlah transaksi selesai, dan rata-rata nilai transaksi.
+- Grafik batang penjualan harian menggunakan `fl_chart`.
+- Daftar produk terlaris berdasarkan jumlah terjual dan pendapatan produk tertinggi.
 - Hanya menghitung pesanan berstatus `completed` berdasarkan tanggal transaksi `orders.created_at`.
 
-### F. Important Date Reminders
+### F. Pengingat Tanggal Penting (Important Date Reminders)
 
-- Pencatatan pengingat tanggal penting pelanggan dengan kategori **Birthday**, **Anniversary**, dan **Custom**. Kategori event disimpan sebagai `birthday`, `anniversary`, atau `custom`.
-- Tambah, edit, cari berdasarkan nama pelanggan, filter kategori, dan arsipkan pengingat (`is_active = 0`).
-- Pengingat berulang setiap tahun (*recurring yearly*) dapat diatur; Birthday dan Anniversary aktif secara default, sedangkan Custom dapat diaktifkan atau dinonaktifkan.
-- Ringkasan jumlah event hari ini dan event dalam 7 hari mendatang pada layar Important Dates.
-- Integrasi dashboard: menampilkan jumlah event hari ini dan maksimal 3 pengingat terdekat.
-- Setiap pengingat terhubung ke pelanggan di tabel `customers`. Pelanggan baru dapat ditambahkan langsung dari form pengingat (nama dan nomor telepon wajib; email dan alamat opsional).
-- Perhitungan tanggal berikutnya untuk event tahunan, termasuk kebijakan tanggal 29 Februari pada tahun non-kabisat (dihitung sebagai 28 Februari).
+- Kategori pengingat: Birthday, Anniversary, dan Custom (`birthday`, `anniversary`, `custom`).
+- Tambah, edit, cari berdasarkan nama pelanggan, filter kategori, dan arsipkan pengingat.
+- Pengingat berulang setiap tahun (*recurring yearly*): aktif otomatis untuk Birthday dan Anniversary, dapat diatur untuk Custom.
+- Ringkasan jumlah event hari ini dan event dalam 7 hari mendatang.
+- Integrasi dashboard berupa jumlah event hari ini dan maksimal 3 pengingat terdekat.
+- Pengingat terhubung ke pelanggan di tabel `customers`. Pelanggan baru dapat ditambahkan langsung dari form pengingat.
+- Perhitungan tanggal tahunan menangani tanggal 29 Februari pada tahun non-kabisat sebagai 28 Februari.
 
-## Business Rules
-
-Aturan bisnis berikut diterapkan pada implementasi aktual:
+## Aturan Bisnis
 
 | Aturan | Implementasi |
 |---|---|
 | Harga buket custom = total harga seluruh tangkai + biaya wrapping Rp25.000 | `BusinessRules.calculateCustomBouquetPrice` |
-| Buket dan bunga meja harus dipesan minimal 4 jam sebelum waktu pengiriman | `ArrangementType.minimumLeadTimeHours`, `BusinessRules.validateDeliverySchedule` |
-| Papan ucapan harus dipesan minimal 24 jam sebelum waktu pengiriman | `ArrangementType.minimumLeadTimeHours`, `BusinessRules.validateDeliverySchedule` |
+| Buket dan bunga meja dipesan minimal 4 jam sebelum pengiriman | `ArrangementType.minimumLeadTimeHours`, `BusinessRules.validateDeliverySchedule` |
+| Papan ucapan dipesan minimal 24 jam sebelum pengiriman | `ArrangementType.minimumLeadTimeHours`, `BusinessRules.validateDeliverySchedule` |
 | Ongkos kirim Rp15.000 untuk jarak sampai dengan 10 km | `BusinessRules.calculateShippingFee` |
 | Tambahan ongkos kirim Rp5.000 per kilometer berikutnya; kilometer tambahan dibulatkan ke atas | `BusinessRules.calculateShippingFee` |
-| Kartu ucapan maksimal 150 karakter (penghitungan grapheme menggunakan package `characters`) | `BusinessRules.validateGreeting` |
+| Kartu ucapan maksimal 150 karakter menggunakan penghitungan grapheme (`characters`) | `BusinessRules.validateGreeting` |
 | Stok dikurangi saat pesanan diproses (`pending` → `processing`) secara atomik dan hanya sekali | `OrderService.processOrder` |
-| Pesanan ditolak (`rejected`) jika stok salah satu bunga tidak mencukupi, tanpa mengubah stok | `OrderService.processOrder` |
-| Pesanan yang dibatalkan setelah stok dipotong mengembalikan stok tepat satu kali | `OrderService.cancelOrder` |
-| Laporan hanya menghitung pesanan `completed`; total pendapatan memakai `orders.total` satu kali per pesanan dan pendapatan produk memakai `order_items.line_total` | `ReportService` |
-| Transisi status pesanan dan pengiriman dibatasi sesuai status yang valid | `OrderStatus.canTransitionTo`, `DeliveryStatus.canTransitionTo`, `OrderService` |
-| Pengingat tahunan menghitung occurrence berikutnya; event non-recurring yang sudah lewat tidak ditampilkan di daftar mendatang | `ReminderLogic` |
+| Pesanan ditolak (`rejected`) jika stok tidak mencukupi, tanpa mengubah stok | `OrderService.processOrder` |
+| Pembatalan setelah stok dipotong mengembalikan stok tepat satu kali | `OrderService.cancelOrder` |
+| Laporan hanya menghitung pesanan `completed`; pendapatan memakai `orders.total` sekali per pesanan dan pendapatan produk memakai `order_items.line_total` | `ReportService` |
+| Transisi status pesanan dan pengiriman dibatasi sesuai status yang valid | `OrderStatus.canTransitionTo`, `DeliveryStatus.canTransitionTo` |
+| Pengingat tahunan menghitung occurrence berikutnya; event non-recurring yang sudah lewat tidak ditampilkan | `ReminderLogic` |
 
-Transisi status utama:
+### Transisi Status
 
 - **Pesanan:** `pending` → `processing` / `rejected` / `cancelled`; `processing` → `ready` / `cancelled`; `ready` → `completed` / `cancelled`.
-- **Pengiriman:** `waiting` → `on_delivery` → `delivered`. Saat pengiriman ditandai selesai (`delivered`), status pesanan menjadi `completed` dalam transaksi yang sama.
+- **Pengiriman:** `waiting` → `on_delivery` → `delivered`. Saat pengiriman selesai, status pesanan berubah menjadi `completed` dalam transaksi yang sama.
 
-## Teknologi yang Digunakan
+## Teknologi
 
-Versi di bawah ini mengacu pada `pubspec.yaml` dan lingkungan pengembangan yang digunakan saat verifikasi.
-
-| Teknologi / Package | Versi | Kegunaan |
+| Komponen | Versi | Kegunaan |
 |---|---|---|
 | Flutter | 3.41.9 stable (lingkungan verifikasi) | Framework UI aplikasi mobile |
 | Dart | SDK `^3.11.5` | Bahasa pemrograman |
 | `flutter_riverpod` | `^3.3.2` | State management dan dependency injection |
-| `go_router` | `^17.5.0` | Routing dan navigasi aplikasi |
+| `go_router` | `^17.5.0` | Routing dan navigasi |
 | `sqflite` | `^2.4.2+1` | Basis data SQLite lokal |
-| `path` | `^1.9.1` | Penggabungan path file database |
-| `characters` | `^1.4.1` | Penghitungan karakter grapheme kartu ucapan |
-| `fl_chart` | `^1.3.2` | Grafik batang pada laporan penjualan |
+| `path` | `^1.9.1` | Pengelolaan path database |
+| `characters` | `^1.4.1` | Penghitungan karakter grapheme |
+| `fl_chart` | `^1.3.2` | Grafik batang laporan penjualan |
 | `cupertino_icons` | `^1.0.8` | Ikon pendukung UI |
-| `flutter_test` | SDK Flutter (dev) | Pengujian unit, integrasi, dan widget |
+| `flutter_test` | SDK Flutter (dev) | Pengujian aplikasi |
 | `flutter_lints` | `^6.0.0` (dev) | Aturan lint dan kualitas kode |
-| `sqflite_common_ffi` | `^2.4.0+3` (dev) | Pengujian SQLite di lingkungan desktop/test |
+| `sqflite_common_ffi` | `^2.4.0+3` (dev) | Pengujian SQLite di lingkungan test |
 
 Versi aplikasi pada `pubspec.yaml`: `1.0.0+1`.
 
-## Architecture & Project Structure
+## Arsitektur dan Struktur Proyek
 
-Bloomify menggunakan arsitektur berlapis yang sederhana:
+Bloomify menerapkan arsitektur berlapis sederhana yang memisahkan tampilan, state management, logika bisnis, dan akses database.
 
-1. **UI Layer** (`lib/ui/`): screen dan widget reusable membaca state melalui Riverpod.
-2. **Provider Layer** (`lib/providers/`): `FutureProvider` dan `FutureProvider.family` Riverpod untuk mengakses service serta data.
-3. **Service Layer** (`lib/services/`): seluruh query SQLite, validasi aturan bisnis, transaksi database, dan logika laporan berada di lapisan ini.
-4. **Model Layer** (`lib/models/`): representasi data dengan `fromMap`/`toMap`.
-5. **Database Layer**: SQLite lokal diakses melalui `DatabaseService` (`sqflite`) dan diinjeksikan ke service.
+```mermaid
+flowchart LR
+    UI["UI Layer<br/>Screens & Widgets"] --> P["Provider Layer<br/>Riverpod"]
+    P --> S["Service Layer<br/>Aturan Bisnis & Query"]
+    S --> DB[("SQLite Lokal<br/>bloomify.db")]
+```
 
-Struktur folder aktual:
+| Lapisan | Lokasi | Tanggung Jawab |
+|---|---|---|
+| UI | `lib/ui/` | Screen, widget reusable, tema, dan format tampilan |
+| Provider | `lib/providers/` | `FutureProvider` dan `FutureProvider.family` Riverpod |
+| Service | `lib/services/` | Query SQLite, validasi, aturan bisnis, dan transaksi |
+| Model | `lib/models/` | Representasi data dengan `fromMap`/`toMap` |
+| Router | `lib/router/` | Konfigurasi navigasi `go_router` |
+
+### Struktur Folder
 
 ```text
 lib/
 ├── main.dart                         # ProviderScope + BloomifyApp (MaterialApp.router)
-├── models/                           # Model data: Flower, Arrangement, Order, Customer,
-│                                     # ImportantDate, SalesReport, DashboardSummary, dll.
-├── providers/                        # Provider Riverpod untuk database, layanan, dan data
+├── models/                           # Flower, Arrangement, Order, Customer, ImportantDate, dll.
+├── providers/                        # Provider Riverpod untuk database, service, dan data
 ├── router/
 │   └── app_router.dart               # Routing go_router dengan ShellRoute + NavigationBar
 ├── services/
-│   ├── database_service.dart         # Inisialisasi SQLite, schema, migrasi (versi 3)
-│   ├── business_rules.dart           # Aturan bisnis murni (harga, lead time, ongkir, ucapan)
+│   ├── database_service.dart         # Inisialisasi SQLite, schema, dan migrasi (versi 3)
+│   ├── business_rules.dart           # Aturan bisnis murni
 │   ├── flower_service.dart           # CRUD bunga, stok, stock_movements
 │   ├── catalog_service.dart          # CRUD rangkaian dan komposisi bunga
-│   ├── order_service.dart            # Pesanan, proses stok, status, pengiriman, pembatalan
-│   ├── report_service.dart           # Dashboard summary dan laporan penjualan
-│   ├── customer_service.dart         # CRUD dasar pelanggan
+│   ├── order_service.dart            # Pesanan, stok, status, pengiriman, pembatalan
+│   ├── report_service.dart           # Ringkasan dashboard dan laporan penjualan
+│   ├── customer_service.dart         # Pengelolaan data pelanggan
 │   ├── important_date_service.dart   # CRUD pengingat tanggal penting
-│   └── reminder_logic.dart           # Logika perhitungan pengingat tahunan
+│   └── reminder_logic.dart           # Perhitungan pengingat tahunan
 └── ui/
-    ├── screens/                      # 8 screen: Dashboard, Inventory, Catalog, Orders,
-    │                                 # CreateOrder, OrderDetail, Reports, ImportantDates
+    ├── screens/                      # 8 screen aplikasi
     ├── theme/
-    │   └── bloomify_theme.dart       # Warna dan tema Material 3 Bloomify
-    └── widgets/                      # Widget reusable: cards, form dialog, state views,
-                                      # formatters, summary stat card, responsive grid
+    │   └── bloomify_theme.dart       # Warna dan tema Material 3
+    └── widgets/                      # Widget reusable (cards, dialog, state views, dll.)
 test/
-├── services/                         # Unit & integration test service + SQLite
+├── services/                         # Unit dan integration test service + SQLite
 ├── ui/                               # Widget test per screen
 └── widget_test.dart                  # Smoke test aplikasi
 docs/
@@ -194,7 +218,7 @@ docs/
 
 ### Routing
 
-Aplikasi menggunakan `go_router` dengan `ShellRoute` dan `NavigationBar` bawah:
+Aplikasi menggunakan `go_router` dengan `ShellRoute` dan `NavigationBar` bawah.
 
 | Route | Screen | Keterangan |
 |---|---|---|
@@ -209,30 +233,30 @@ Aplikasi menggunakan `go_router` dengan `ShellRoute` dan `NavigationBar` bawah:
 
 ## Database
 
-Bloomify menggunakan **SQLite lokal** melalui package `sqflite`. Database disimpan pada perangkat pengguna dengan nama `bloomify.db`. Aplikasi tidak menggunakan backend server terpusat, tidak membutuhkan koneksi API, dan tidak memiliki sinkronisasi cloud.
+Bloomify menggunakan **SQLite lokal** melalui package `sqflite`. Database disimpan di perangkat dengan nama `bloomify.db`. Aplikasi tidak menggunakan backend server terpusat, tidak membutuhkan koneksi API, dan tidak memiliki sinkronisasi cloud.
 
 - **Versi database:** 3 (`DatabaseService.databaseVersion`).
-- **Foreign key:** `PRAGMA foreign_keys = ON` dijalankan pada `onConfigure`.
-- **Persistence:** data tersimpan di perangkat dan tetap ada setelah aplikasi ditutup dan dibuka kembali.
-- **Transaksi:** operasi multi-tabel dan perubahan stok dijalankan di dalam `_database.transaction` agar atomik dan konsisten.
-- **Soft delete:** menggunakan kolom `is_active` pada tabel `flowers`, `arrangements`, dan `important_dates`.
-- **Perlindungan data historis:** pesanan menyimpan snapshot nama/telepon/alamat pelanggan, nama/harga item, dan nama/kebutuhan bunga sehingga perubahan data master tidak mengubah riwayat pesanan.
+- **Foreign key:** `PRAGMA foreign_keys = ON` pada `onConfigure`.
+- **Persistence:** data tetap tersimpan setelah aplikasi ditutup dan dibuka kembali.
+- **Transaksi:** operasi multi-tabel dan perubahan stok dijalankan di dalam `_database.transaction`.
+- **Soft delete:** kolom `is_active` pada `flowers`, `arrangements`, dan `important_dates`.
+- **Snapshot data:** pesanan menyimpan nama/telepon/alamat pelanggan, nama/harga item, serta nama/kebutuhan bunga sehingga perubahan data master tidak memengaruhi riwayat.
 
 ### Tabel Database
 
 | Tabel | Fungsi | Relasi Utama |
 |---|---|---|
-| `flowers` | Data jenis bunga, harga per tangkai, stok, satuan, batas stok minimum, status aktif | Direferensikan oleh `arrangement_flowers`, `order_item_flowers`, `stock_movements` |
+| `flowers` | Data bunga, harga per tangkai, stok, satuan, batas stok minimum, status aktif | Direferensikan oleh `arrangement_flowers`, `order_item_flowers`, `stock_movements` |
 | `arrangements` | Data produk rangkaian: nama, tipe, harga, deskripsi, status aktif | Memiliki komposisi di `arrangement_flowers`; direferensikan `order_items` |
 | `arrangement_flowers` | Komposisi bunga per rangkaian dan jumlah tangkai per unit | `arrangement_id` → `arrangements` (CASCADE), `flower_id` → `flowers` (RESTRICT) |
 | `customers` | Data pelanggan: nama, telepon, email, alamat | Direferensikan oleh `orders` dan `important_dates` |
-| `orders` | Data pesanan, snapshot pelanggan, jadwal dan jarak kirim, kartu ucapan, subtotal, ongkir, total, status pesanan, status pengiriman | `customer_id` → `customers` (SET NULL); memiliki item di `order_items` |
+| `orders` | Pesanan, snapshot pelanggan, jadwal dan jarak kirim, kartu ucapan, biaya, status pesanan, status pengiriman | `customer_id` → `customers` (SET NULL); memiliki item di `order_items` |
 | `order_items` | Item pesanan: snapshot nama, tipe, jumlah, harga satuan, total baris | `order_id` → `orders` (CASCADE), `arrangement_id` → `arrangements` (SET NULL) |
 | `order_item_flowers` | Snapshot kebutuhan bunga per item pesanan | `order_item_id` → `order_items` (CASCADE), `flower_id` → `flowers` (RESTRICT) |
-| `stock_movements` | Riwayat perubahan stok bunga beserta alasan dan referensi pesanan | `flower_id` → `flowers` (RESTRICT), `order_id` → `orders` (SET NULL) |
-| `important_dates` | Pengingat tanggal penting pelanggan: kategori event, judul, tanggal, catatan, status berulang tahunan, status aktif | `customer_id` → `customers` (CASCADE) |
+| `stock_movements` | Riwayat perubahan stok bunga, alasan, dan referensi pesanan | `flower_id` → `flowers` (RESTRICT), `order_id` → `orders` (SET NULL) |
+| `important_dates` | Pengingat tanggal penting: kategori, judul, tanggal, catatan, status berulang tahunan, status aktif | `customer_id` → `customers` (CASCADE) |
 
-Index yang tersedia: `idx_orders_status`, `idx_orders_delivery_at`, `idx_order_items_order_id`, `idx_order_item_flowers_item_id`, dan `idx_important_dates_customer_id`.
+Index database: `idx_orders_status`, `idx_orders_delivery_at`, `idx_order_items_order_id`, `idx_order_item_flowers_item_id`, dan `idx_important_dates_customer_id`.
 
 ### Migrasi Database
 
@@ -241,12 +265,12 @@ Index yang tersedia: `idx_orders_status`, `idx_orders_delivery_at`, `idx_order_i
 - **v1 → v2:** menambahkan kolom `unit` dan `is_active` pada tabel `flowers`.
 - **v2 → v3:** memastikan kolom `event_type`, `is_recurring`, `is_active`, dan `created_at` tersedia pada tabel `important_dates`.
 
-## Installation & Getting Started
+## Instalasi dan Menjalankan Aplikasi
 
 ### Prasyarat
 
 - Flutter SDK stable dengan Dart SDK `^3.11.5`.
-- Android Studio/Android SDK atau perangkat/emulator Android untuk menjalankan aplikasi mobile.
+- Android Studio/Android SDK atau perangkat/emulator Android.
 - Git.
 
 ### Langkah Menjalankan
@@ -281,11 +305,11 @@ Index yang tersedia: `idx_orders_status`, `idx_orders_delivery_at`, `idx_order_i
    flutter run
    ```
 
-Database `bloomify.db` akan dibuat otomatis saat aplikasi pertama kali dijalankan. Tidak ada konfigurasi server, API key, atau environment variable yang diperlukan.
+Database `bloomify.db` dibuat otomatis saat aplikasi pertama kali dijalankan. Tidak diperlukan konfigurasi server, API key, atau environment variable.
 
-## Testing
+## Pengujian
 
-Perintah pengujian yang digunakan:
+### Perintah Pengujian
 
 ```bash
 dart format lib test
@@ -293,7 +317,9 @@ flutter analyze
 flutter test
 ```
 
-Hasil verifikasi pada 25 Desember 2026:
+### Hasil Verifikasi
+
+Diverifikasi pada 25 Desember 2026:
 
 | Perintah | Hasil |
 |---|---|
@@ -301,51 +327,51 @@ Hasil verifikasi pada 25 Desember 2026:
 | `flutter analyze` | `No issues found!` |
 | `flutter test` | 104/104 test lulus |
 
-Jenis pengujian yang tersedia di folder `test/`:
+### Jenis Pengujian
 
 - **Unit testing:** aturan bisnis (`business_rules_test.dart`) dan logika pengingat (`reminder_logic_test.dart`).
-- **Integration testing:** service dengan SQLite in-memory menggunakan `sqflite_common_ffi`, mencakup CRUD, foreign key, rollback transaksi, persistensi setelah close/reopen database, migrasi database v1→v2 dan v2→v3, alur pesanan dan stok, laporan penjualan, serta layanan pelanggan dan tanggal penting.
-- **Widget testing:** pengujian layar Inventori, Katalog, Pesanan, Buat Pesanan, Detail Pesanan, Dashboard, Laporan Penjualan, Important Dates, beserta smoke test aplikasi di `test/widget_test.dart`.
+- **Integration testing:** service dengan SQLite in-memory menggunakan `sqflite_common_ffi`, mencakup CRUD, foreign key, rollback transaksi, persistensi setelah close/reopen database, migrasi v1→v2 dan v2→v3, alur pesanan dan stok, laporan penjualan, serta layanan pelanggan dan tanggal penting.
+- **Widget testing:** layar Inventori, Katalog, Pesanan, Buat Pesanan, Detail Pesanan, Dashboard, Laporan Penjualan, Important Dates, dan smoke test aplikasi di `test/widget_test.dart`.
 
-Belum dilakukan pengujian E2E pada perangkat Android fisik/emulator (package `integration_test` tidak terpasang pada project ini).
+Pengujian E2E pada perangkat Android fisik/emulator belum dilakukan karena package `integration_test` tidak terpasang pada project ini.
 
-## Application Screenshots
+## Screenshot Aplikasi
 
 Lokasi screenshot: `docs/screenshots/`.
 
-Saat ini belum ada file screenshot aplikasi yang tersimpan di repository. Screenshot aktual perlu diambil langsung dari aplikasi Bloomify yang berjalan, bukan dari gambar AI, mockup, atau gambar stok internet. Daftar screenshot yang perlu ditambahkan:
+Saat ini belum ada file screenshot aplikasi yang tersimpan di repository. Screenshot aktual perlu diambil langsung dari aplikasi Bloomify yang berjalan, bukan gambar AI, mockup, atau gambar stok internet.
 
-| No | Nama File | Layar yang Ditampilkan | Status |
+| No | Nama File | Layar | Status |
 |---|---|---|---|
 | 1 | `docs/screenshots/01-dashboard.png` | Dashboard | Belum tersedia |
-| 2 | `docs/screenshots/02-inventory.png` | Inventory / Inventori Bunga | Belum tersedia |
-| 3 | `docs/screenshots/03-catalog.png` | Catalog / Katalog Rangkaian | Belum tersedia |
-| 4 | `docs/screenshots/04-order-management.png` | Order Management / Pesanan | Belum tersedia |
-| 5 | `docs/screenshots/05-sales-reports.png` | Sales Reports / Laporan Penjualan | Belum tersedia |
-| 6 | `docs/screenshots/06-important-date-reminders.png` | Important Date Reminders / Pengingat | Belum tersedia |
+| 2 | `docs/screenshots/02-inventory.png` | Inventori Bunga | Belum tersedia |
+| 3 | `docs/screenshots/03-catalog.png` | Katalog Rangkaian | Belum tersedia |
+| 4 | `docs/screenshots/04-order-management.png` | Pesanan | Belum tersedia |
+| 5 | `docs/screenshots/05-sales-reports.png` | Laporan Penjualan | Belum tersedia |
+| 6 | `docs/screenshots/06-important-date-reminders.png` | Pengingat Tanggal Penting | Belum tersedia |
 
-Setelah file screenshot asli tersedia, tampilkan gambar menggunakan Markdown image syntax dengan relative path, contoh:
+Setelah screenshot asli tersedia, tampilkan dengan Markdown image syntax menggunakan relative path:
 
 ```markdown
 ![Dashboard Bloomify](docs/screenshots/01-dashboard.png)
 ```
 
-Panduan lengkap daftar screenshot juga tersedia di [`docs/screenshots/README.md`](docs/screenshots/README.md).
+Panduan daftar screenshot tersedia di [`docs/screenshots/README.md`](docs/screenshots/README.md).
 
-## Project Limitations
+## Keterbatasan
 
-- Database bersifat lokal di perangkat (SQLite) dan belum memiliki sinkronisasi cloud, backup otomatis, atau dukungan multi-perangkat.
-- Pengingat tanggal penting baru berupa pengingat dalam aplikasi (layar Important Dates dan ringkasan dashboard); belum ada push notification, local notification, atau penjadwal latar belakang.
-- Manajemen pelanggan masih terbatas: pelanggan dapat ditambahkan melalui form pengingat tanggal penting, tetapi belum ada layar khusus untuk melihat, mengubah, atau menghapus daftar pelanggan.
+- Database bersifat lokal di perangkat dan belum memiliki sinkronisasi cloud, backup otomatis, atau dukungan multi-perangkat.
+- Pengingat tanggal penting baru tersedia di dalam aplikasi (layar Important Dates dan dashboard); belum ada push notification, local notification, atau penjadwal latar belakang.
+- Manajemen pelanggan masih terbatas pada penambahan pelanggan dari form pengingat; belum ada layar khusus untuk melihat, mengubah, atau menghapus daftar pelanggan.
 - Form buat pesanan mengisi identitas pelanggan secara manual sebagai snapshot; belum memilih pelanggan dari tabel `customers`.
-- Aplikasi belum memiliki autentikasi, peran pengguna, atau pembatasan hak akses karena dirancang untuk penggunaan lokal satu pengguna.
-- Belum ada integrasi pembayaran online, pengiriman kurir eksternal, atau pencetakan laporan/ekspor PDF dan Excel.
-- Tabel `arrangements` memiliki kolom `image_path`, tetapi UI belum menyediakan unggah atau pengelolaan gambar produk.
-- Build APK release tidak disertakan di repository karena folder `build/` diabaikan oleh Git.
+- Belum ada autentikasi, peran pengguna, atau pembatasan hak akses.
+- Belum ada integrasi pembayaran online, pengiriman kurir eksternal, atau ekspor laporan PDF/Excel.
+- Kolom `image_path` pada tabel `arrangements` belum memiliki UI unggah atau pengelolaan gambar produk.
+- Build APK release tidak disertakan di repository karena folder `build/` diabaikan Git.
 
-## APK Release
+## Build APK Release
 
-Untuk membuat APK release, jalankan:
+Jalankan perintah berikut untuk membuat APK release:
 
 ```bash
 flutter build apk --release
@@ -359,7 +385,7 @@ build/app/outputs/flutter-apk/app-release.apk
 
 Folder `build/` diabaikan oleh Git sehingga APK release tidak tersedia di repository GitHub dan perlu dibuild secara lokal.
 
-## Repository & License
+## Repository dan Lisensi
 
-- Repository: [https://github.com/JUNKZARD/BLOOMIFY](https://github.com/JUNKZARD/BLOOMIFY)
-- Lisensi: belum ditetapkan oleh pemilik project. Repository ini belum memiliki lisensi open-source.
+- **Repository:** [github.com/JUNKZARD/BLOOMIFY](https://github.com/JUNKZARD/BLOOMIFY)
+- **Lisensi:** belum ditetapkan oleh pemilik project. Repository ini belum memiliki lisensi open-source.
